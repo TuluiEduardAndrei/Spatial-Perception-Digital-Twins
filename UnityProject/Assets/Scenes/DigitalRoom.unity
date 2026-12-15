@@ -571,12 +571,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneJsonSpawner
   floor: {fileID: 124535128}
-  chairPrefab: {fileID: 9121862141993526714, guid: f8abb20e9cf0b4ef895e1a64698d89ee, type: 3}
+  doorPrefab: {fileID: 1931403444797532563, guid: 44266b11da84e4249ade71cb562319ff, type: 3}
+  backpackPrefab: {fileID: 0}
+  humanPrefab: {fileID: 3503167532966410781, guid: b96bc24e33bde4d2aa4ebf6bfa86b9a0, type: 3}
   tablePrefab: {fileID: 4499096159735610240, guid: 0e48fdb087fd74149941d49bd170e1f8, type: 3}
-  couchPrefab: {fileID: 4593675887308799123, guid: 144f57c313b5d49428ed95b556c1c809, type: 3}
-  tvPrefab: {fileID: 3093325556273740728, guid: ba706239defda413bb3d54844ff92d4c, type: 3}
-  laptopPrefab: {fileID: 545951011826497123, guid: 0c1675557e03d491dae72672ed4b6f9a, type: 3}
-  closetPrefab: {fileID: 4329732076888240436, guid: c930151decb7e4527bc823fa23ecaafd, type: 3}
+  deskPrefab: {fileID: 8309633406182142118, guid: 991c72253250141458890547c99e0a6e, type: 3}
+  monitorPrefab: {fileID: 4848263699036024784, guid: b8d18a984f90f4679a24bbf6674f9de2, type: 3}
+  laptopPrefab: {fileID: 4292156860515677259, guid: b2863b595f7e646829622e8fb07d6a7c, type: 3}
+  chairPrefab: {fileID: 2858444520879823492, guid: 396592c3a56674e04b2cb580c90af55b, type: 3}
+  sofaPrefab: {fileID: 6978817964231946882, guid: aa74640c773af41099167d47edab6e1f, type: 3}
+  wardrobePrefab: {fileID: 1511515837578834361, guid: 022102fef730047f3aeb7260aafa0339, type: 3}
+  sinkPrefab: {fileID: 9114213536884176907, guid: 618b44cbca239493bb204b6564c0f379, type: 3}
   spawnedObjects: []
   objectsData: []
 --- !u!1 &832575517

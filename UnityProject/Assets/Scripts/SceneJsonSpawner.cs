@@ -6,12 +6,24 @@ public class SceneJsonSpawner : MonoBehaviour
     public GameObject floor;
 
     [Header("Prefabs")]
-    public GameObject chairPrefab;
+    public GameObject doorPrefab;
+    public GameObject backpackPrefab;
+    public GameObject humanPrefab;
     public GameObject tablePrefab;
-    public GameObject couchPrefab;
-    public GameObject tvPrefab;
+    public GameObject deskPrefab;
+    public GameObject monitorPrefab;
     public GameObject laptopPrefab;
-    public GameObject closetPrefab;
+    public GameObject chairPrefab;
+    public GameObject sofaPrefab;
+    public GameObject wardrobePrefab;
+    public GameObject sinkPrefab;
+    public GameObject windowPrefab;
+    public GameObject keyboardPrefab;
+    public GameObject whiteboardPrefab;
+    public GameObject mousePrefab;
+    public GameObject plantPrefab;
+    public GameObject bookPrefab;
+    public GameObject cabinetPrefab;
 
     public List<GameObject> spawnedObjects = new List<GameObject>();
     public List<TrackedObject> objectsData = new List<TrackedObject>();
@@ -44,7 +56,9 @@ public class SceneJsonSpawner : MonoBehaviour
 
             newObject.observationTime = Time.time;
 
-            bool ok = true;
+            // Eliminating duplicates along succesive observations.
+            bool shouldInstantiate = true;
+
             foreach (TrackedObject existingObject in objectsData)
             {
                 float distance = Vector3.Distance(newObject.extractedPosition, existingObject.extractedPosition);
@@ -53,32 +67,33 @@ public class SceneJsonSpawner : MonoBehaviour
                 {
                     newObject.rendered = false;
                     newObject.similarRenderedObjectId = existingObject.id;
-                    ok = false;
+                    shouldInstantiate = false;
                     break;
                 }
             }
 
-            if (ok == true)
+            if (shouldInstantiate == true)
             {
                 newObject.rendered = true;
                 newObject.similarRenderedObjectId = newObject.id;
 
                 GameObject obj = Instantiate(prefab, newObject.renderedPosition, Quaternion.Euler(newObject.renderedRotation));
+
                 newObject.renderedTime = Time.time;
                 obj.name = newObject.id;
                 obj.transform.localScale = Vector3.Scale(prefab.transform.localScale, newObject.scale);
 
-                // Align the chairs, couches, tables with the floor. Do not think that we will meet flying chairs or tables.
-                if (newObject.className == "chair" || newObject.className == "couch" || newObject.className == "table")
+                // Align the objects that usually sit on the floor with the floor.
+                if (newObject.className == "chair" || newObject.className == "sofa" || newObject.className == "table" ||
+                    newObject.className == "desk" || newObject.className == "wardrobe" || newObject.className == "door" ||
+                    newObject.className == "human")
                 {
-                    Renderer objectRenderer = obj.GetComponentInChildren<Renderer>();
+                    Bounds objectBounds = GetObjectBounds(obj);
 
-                    if (objectRenderer != null)
-                    {
-                        float floorY = floor.transform.position.y;
-                        float offset = floorY - objectRenderer.bounds.min.y;
-                        obj.transform.position += Vector3.up * offset;
-                    }
+                    float floorY = floor.transform.position.y;
+                    float offset = floorY - objectBounds.min.y;
+
+                    obj.transform.position += Vector3.up * offset;
 
                     newObject.renderedPosition = obj.transform.position;
                     newObject.renderedRotation = obj.transform.eulerAngles;
@@ -91,6 +106,7 @@ public class SceneJsonSpawner : MonoBehaviour
         }
 
         AlignObjectsWithTables();
+        AlignObjectsWithDesks();
     }
 
     void ClearObjectLists(List<GameObject> spawnedList, List<TrackedObject> allList)
@@ -99,6 +115,7 @@ public class SceneJsonSpawner : MonoBehaviour
         {
             Destroy(obj);
         }
+
         spawnedList.Clear();
         allList.Clear();
     }
@@ -107,18 +124,42 @@ public class SceneJsonSpawner : MonoBehaviour
     {
         switch (className)
         {
+            case "door":
+                return doorPrefab;
+            case "backpack":
+                return backpackPrefab;
             case "chair":
                 return chairPrefab;
             case "table":
                 return tablePrefab;
-            case "couch":
-                return couchPrefab;
-            case "tv":
-                return tvPrefab;
+            case "desk":
+                return deskPrefab;
+            case "human":
+                return humanPrefab;
+            case "sofa":
+                return sofaPrefab;
+            case "monitor":
+                return monitorPrefab;
             case "laptop":
                 return laptopPrefab;
-            case "closet":
-                return closetPrefab;
+            case "wardrobe":
+                return wardrobePrefab;
+            case "sink":
+                return sinkPrefab;
+            case "window":
+                return windowPrefab;
+            case "keyboard":
+                return keyboardPrefab;
+            case "whiteboard":
+                return whiteboardPrefab;
+            case "mouse":
+                return mousePrefab;
+            case "plant":
+                return plantPrefab;
+            case "book":
+                return bookPrefab;
+            case "cabinet":
+                return cabinetPrefab;
             default:
                 return null;
         }
@@ -131,29 +172,76 @@ public class SceneJsonSpawner : MonoBehaviour
 
         switch (className.Trim().ToLowerInvariant())
         {
+            case "door":
+                return "door";
+
+            case "backpack":
+                return "backpack";
+
             case "chair":
+            case "stool":
                 return "chair";
 
             case "table":
-            case "desk":
             case "coffee table":
+            case "kitchen & dining room table":
                 return "table";
 
-            case "couch":
-            case "sofa bed":
-            case "sofa":
-                return "couch";
+            case "desk":
+                return "desk";
 
-            case "tv":
+            case "person":
+            case "woman":
+            case "man":
+            case "boy":
+            case "girl":
+                return "human";
+
+            case "loveseat":
+            case "sofa bed":
+            case "studio couch":
+            case "couch":
+                return "sofa";
+
             case "computer monitor":
-                return "tv";
+            case "television":
+                return "monitor";
 
             case "laptop":
-            case "computer keyboard":
                 return "laptop";
 
             case "refrigerator":
-                return "closet";
+            case "wardrobe":
+            case "closet":
+                return "wardrobe";
+
+            case "cabinetry":
+            case "cupboard":
+            case "bathroom cabinet":
+                return "cabinet";
+
+            case "sink":
+                return "sink";
+
+            case "window":
+                return "window";
+
+            case "computer keyboard":
+                return "keyboard";
+
+            case "whiteboard":
+                return "whiteboard";
+
+            case "computer mouse":
+                return "mouse";
+
+            case "plant":
+            case "houseplant":
+            case "flowerpot":
+                return "plant";
+
+            case "book":
+                return "book";
 
             default:
                 return null;
@@ -164,15 +252,16 @@ public class SceneJsonSpawner : MonoBehaviour
     {
         foreach (TrackedObject objectData in objectsData)
         {
-            if (!objectData.rendered || (objectData.className != "laptop" && objectData.className != "tv")) continue;
+            if (!objectData.rendered || (objectData.className != "laptop" &&
+                objectData.className != "monitor" && objectData.className != "keyboard" &&
+                objectData.className != "mouse" && objectData.className != "book"))
+                continue;
 
             GameObject obj = spawnedObjects.Find(candidate => candidate != null && candidate.name == objectData.id);
 
             if (obj == null) continue;
 
-            Renderer objectRenderer = obj.GetComponentInChildren<Renderer>();
-
-            if (objectRenderer == null) continue;
+            Bounds objectBounds = GetObjectBounds(obj);
 
             foreach (TrackedObject tableData in objectsData)
             {
@@ -182,12 +271,8 @@ public class SceneJsonSpawner : MonoBehaviour
 
                 if (tableObj == null) continue;
 
-                Renderer tableRenderer = tableObj.GetComponentInChildren<Renderer>();
-
-                if (tableRenderer == null) continue;
-
-                Bounds tableBounds = tableRenderer.bounds;
-                Vector3 objectCenter = objectRenderer.bounds.center;
+                Bounds tableBounds = GetObjectBounds(tableObj);
+                Vector3 objectCenter = objectBounds.center;
 
                 bool insideX = objectCenter.x >= tableBounds.min.x && objectCenter.x <= tableBounds.max.x;
 
@@ -195,7 +280,7 @@ public class SceneJsonSpawner : MonoBehaviour
 
                 if (insideX && insideZ)
                 {
-                    float offset = tableBounds.max.y - objectRenderer.bounds.min.y;
+                    float offset = tableBounds.max.y - objectBounds.min.y;
 
                     obj.transform.position += Vector3.up * offset;
                     objectData.renderedPosition = obj.transform.position;
@@ -204,5 +289,62 @@ public class SceneJsonSpawner : MonoBehaviour
                 }
             }
         }
+    }
+
+    public void AlignObjectsWithDesks()
+    {
+        foreach (TrackedObject objectData in objectsData)
+        {
+            if (!objectData.rendered || (objectData.className != "laptop" &&
+                objectData.className != "monitor" && objectData.className != "keyboard" &&
+                objectData.className != "mouse" && objectData.className != "book"))
+                continue;
+
+            GameObject obj = spawnedObjects.Find(candidate => candidate != null && candidate.name == objectData.id);
+
+            if (obj == null) continue;
+
+            Bounds objectBounds = GetObjectBounds(obj);
+
+            foreach (TrackedObject deskData in objectsData)
+            {
+                if (deskData.className != "desk" || !deskData.rendered) continue;
+
+                GameObject deskObj = spawnedObjects.Find(candidate => candidate != null && candidate.name == deskData.id);
+
+                if (deskObj == null) continue;
+
+                Bounds deskBounds = GetObjectBounds(deskObj);
+                Vector3 objectCenter = objectBounds.center;
+
+                bool insideX = objectCenter.x >= deskBounds.min.x && objectCenter.x <= deskBounds.max.x;
+
+                bool insideZ = objectCenter.z >= deskBounds.min.z && objectCenter.z <= deskBounds.max.z;
+
+                if (insideX && insideZ)
+                {
+                    float offset = deskBounds.max.y - objectBounds.min.y;
+
+                    obj.transform.position += Vector3.up * offset;
+                    objectData.renderedPosition = obj.transform.position;
+
+                    break;
+                }
+            }
+        }
+    }
+
+    Bounds GetObjectBounds(GameObject obj)
+    {
+        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
+
+        Bounds bounds = renderers[0].bounds;
+
+        for (int i = 1; i < renderers.Length; i++)
+        {
+            bounds.Encapsulate(renderers[i].bounds);
+        }
+
+        return bounds;
     }
 }
