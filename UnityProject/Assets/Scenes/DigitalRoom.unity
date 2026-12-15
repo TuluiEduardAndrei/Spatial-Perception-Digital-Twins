@@ -578,7 +578,7 @@ MonoBehaviour:
   deskPrefab: {fileID: 8309633406182142118, guid: 991c72253250141458890547c99e0a6e, type: 3}
   monitorPrefab: {fileID: 4848263699036024784, guid: b8d18a984f90f4679a24bbf6674f9de2, type: 3}
   laptopPrefab: {fileID: 4292156860515677259, guid: b2863b595f7e646829622e8fb07d6a7c, type: 3}
-  chairPrefab: {fileID: 2858444520879823492, guid: 396592c3a56674e04b2cb580c90af55b, type: 3}
+  chairPrefab: {fileID: 9121862141993526714, guid: f8abb20e9cf0b4ef895e1a64698d89ee, type: 3}
   sofaPrefab: {fileID: 6978817964231946882, guid: aa74640c773af41099167d47edab6e1f, type: 3}
   wardrobePrefab: {fileID: 1511515837578834361, guid: 022102fef730047f3aeb7260aafa0339, type: 3}
   sinkPrefab: {fileID: 9114213536884176907, guid: 618b44cbca239493bb204b6564c0f379, type: 3}
