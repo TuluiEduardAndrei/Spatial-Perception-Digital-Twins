@@ -582,6 +582,13 @@ MonoBehaviour:
   sofaPrefab: {fileID: 6978817964231946882, guid: aa74640c773af41099167d47edab6e1f, type: 3}
   wardrobePrefab: {fileID: 1511515837578834361, guid: 022102fef730047f3aeb7260aafa0339, type: 3}
   sinkPrefab: {fileID: 9114213536884176907, guid: 618b44cbca239493bb204b6564c0f379, type: 3}
+  windowPrefab: {fileID: 0}
+  keyboardPrefab: {fileID: 643095486039346052, guid: fa47cdcd6b0894a8cb5e469430e4b80e, type: 3}
+  whiteboardPrefab: {fileID: 0}
+  mousePrefab: {fileID: 4895912348722464268, guid: 385d4e3bba2944c1096af82759b43cf8, type: 3}
+  plantPrefab: {fileID: 7480666955085628625, guid: 06dc9a772414643488a7bfc457178a1c, type: 3}
+  bookPrefab: {fileID: 4514645319154218432, guid: efa9fcc622d5840abbacd1b1503a7447, type: 3}
+  cabinetPrefab: {fileID: 1845142016764068411, guid: 24b136f83659f41afba55959d38d64f2, type: 3}
   spawnedObjects: []
   objectsData: []
 --- !u!1 &832575517

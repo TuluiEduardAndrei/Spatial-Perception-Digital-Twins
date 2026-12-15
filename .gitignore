@@ -30,3 +30,18 @@ __pycache__/
 .env.*
 !.env.example
 /verification/
+
+# AI model weights and exported models
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.engine
+*.tflite
+*.mlpackage/
+
+# Generated detection results
+runs/
+
+# Backup virtual environments
+.venv-backup/

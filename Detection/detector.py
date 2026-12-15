@@ -8,11 +8,11 @@ import asyncio
 
 def detect_and_process(image, depth_file):
     # Class name and BBOX estimation
-    model = YOLO("yolo26n.pt")
+    model = YOLO("yolov8x-oiv7.pt")
 
     output_dir = Path(__file__).resolve().parent / "runs" / "detect"
 
-    results = model(image, device="mps", save=True, project=str(output_dir))
+    results = model(image, device="mps", save=False, project=str(output_dir))
 
     output = []
 

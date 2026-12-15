@@ -38,7 +38,7 @@ public class SceneJsonSpawner : MonoBehaviour
             return;
         }
 
-        // ClearObjectLists(spawnedObjects, objectsData);
+        ClearObjectLists(spawnedObjects, objectsData);
 
         foreach (ObjectData item in scene.objects)
         {
