@@ -26,7 +26,7 @@ public class SceneJsonSpawner : MonoBehaviour
     public GameObject cabinetPrefab;
 
     public List<GameObject> spawnedObjects = new List<GameObject>();
-    public List<TrackedObject> objectsData = new List<TrackedObject>();
+    public List<TrackedObject> trackedObjects = new List<TrackedObject>();
 
     public void SpawnFromJson(string json)
     {
@@ -38,7 +38,10 @@ public class SceneJsonSpawner : MonoBehaviour
             return;
         }
 
-        ClearObjectLists(spawnedObjects, objectsData);
+        // ClearObjectLists(spawnedObjects, trackedObjects);
+
+    // Temporary copy of trackedObjects used to ensure one-to-one matching within each frame.
+    List<TrackedObject> availableObjects = new List<TrackedObject>(trackedObjects);
 
         foreach (ObjectData item in scene.objects)
         {
@@ -56,55 +59,47 @@ public class SceneJsonSpawner : MonoBehaviour
 
             newObject.observationTime = Time.time;
 
-            // Eliminating duplicates along succesive observations.
+            // Eliminating duplicates across successive observations/frames.
             bool shouldInstantiate = true;
 
-            foreach (TrackedObject existingObject in objectsData)
-            {
-                float distance = Vector3.Distance(newObject.extractedPosition, existingObject.extractedPosition);
+            TrackedObject closestObject = FindClosestObject(newObject, availableObjects);
 
-                if (distance < 1.0f && newObject.className == existingObject.className && existingObject.rendered == true)
+            if (closestObject != null)
+            {
+                newObject.rendered = false;
+                shouldInstantiate = false;
+
+                closestObject.UpdateStatistics(newObject.extractedPosition);
+
+                GameObject obj = spawnedObjects.Find(candidate => candidate != null &&
+                                                        candidate.name == closestObject.id);
+
+                if (obj != null)
                 {
-                    newObject.rendered = false;
-                    newObject.similarRenderedObjectId = existingObject.id;
-                    shouldInstantiate = false;
-                    break;
+                    obj.transform.position = closestObject.meanPosition;
+                    closestObject.renderedPosition = obj.transform.position;
                 }
             }
 
             if (shouldInstantiate == true)
             {
                 newObject.rendered = true;
-                newObject.similarRenderedObjectId = newObject.id;
+
+                newObject.UpdateStatistics(newObject.extractedPosition);
 
                 GameObject obj = Instantiate(prefab, newObject.renderedPosition, Quaternion.Euler(newObject.renderedRotation));
 
                 newObject.renderedTime = Time.time;
                 obj.name = newObject.id;
                 obj.transform.localScale = Vector3.Scale(prefab.transform.localScale, newObject.scale);
-
-                // Align the objects that usually sit on the floor with the floor.
-                if (newObject.className == "chair" || newObject.className == "sofa" || newObject.className == "table" ||
-                    newObject.className == "desk" || newObject.className == "wardrobe" || newObject.className == "door" ||
-                    newObject.className == "human")
-                {
-                    Bounds objectBounds = GetObjectBounds(obj);
-
-                    float floorY = floor.transform.position.y;
-                    float offset = floorY - objectBounds.min.y;
-
-                    obj.transform.position += Vector3.up * offset;
-
-                    newObject.renderedPosition = obj.transform.position;
-                    newObject.renderedRotation = obj.transform.eulerAngles;
-                }
+                ApplyColor(obj, newObject.color);
 
                 spawnedObjects.Add(obj);
+                trackedObjects.Add(newObject);
             }
-
-            objectsData.Add(newObject);
         }
 
+        AlignObjectsWithFloor();
         AlignObjectsWithTables();
         AlignObjectsWithDesks();
     }
@@ -248,9 +243,36 @@ public class SceneJsonSpawner : MonoBehaviour
         }
     }
 
+    public void AlignObjectsWithFloor()
+    {
+        if (floor == null) return;
+
+        float floorY = floor.transform.position.y;
+
+        foreach (TrackedObject objectData in trackedObjects)
+        {
+            if (!objectData.rendered || (objectData.className != "chair" &&
+                objectData.className != "sofa" && objectData.className != "table" &&
+                objectData.className != "desk" && objectData.className != "wardrobe" &&
+                objectData.className != "door" && objectData.className != "human"))
+                continue;
+
+            GameObject obj = spawnedObjects.Find(candidate => candidate != null && candidate.name == objectData.id);
+
+            if (obj == null) continue;
+
+            Bounds objectBounds = GetObjectBounds(obj);
+            float offset = floorY - objectBounds.min.y;
+
+            obj.transform.position += Vector3.up * offset;
+            objectData.renderedPosition = obj.transform.position;
+            objectData.renderedRotation = obj.transform.eulerAngles;
+        }
+    }
+
     public void AlignObjectsWithTables()
     {
-        foreach (TrackedObject objectData in objectsData)
+        foreach (TrackedObject objectData in trackedObjects)
         {
             if (!objectData.rendered || (objectData.className != "laptop" &&
                 objectData.className != "monitor" && objectData.className != "keyboard" &&
@@ -263,7 +285,7 @@ public class SceneJsonSpawner : MonoBehaviour
 
             Bounds objectBounds = GetObjectBounds(obj);
 
-            foreach (TrackedObject tableData in objectsData)
+            foreach (TrackedObject tableData in trackedObjects)
             {
                 if (tableData.className != "table" || !tableData.rendered) continue;
 
@@ -293,7 +315,7 @@ public class SceneJsonSpawner : MonoBehaviour
 
     public void AlignObjectsWithDesks()
     {
-        foreach (TrackedObject objectData in objectsData)
+        foreach (TrackedObject objectData in trackedObjects)
         {
             if (!objectData.rendered || (objectData.className != "laptop" &&
                 objectData.className != "monitor" && objectData.className != "keyboard" &&
@@ -306,7 +328,7 @@ public class SceneJsonSpawner : MonoBehaviour
 
             Bounds objectBounds = GetObjectBounds(obj);
 
-            foreach (TrackedObject deskData in objectsData)
+            foreach (TrackedObject deskData in trackedObjects)
             {
                 if (deskData.className != "desk" || !deskData.rendered) continue;
 
@@ -346,5 +368,51 @@ public class SceneJsonSpawner : MonoBehaviour
         }
 
         return bounds;
+    }
+
+    void ApplyColor(GameObject obj, Color color)
+    {
+        Renderer[] renderers = obj.GetComponentsInChildren<Renderer>(true);
+
+        // Allows me to modify the color of an object without modifying the UniversalColor.mat that all objects use
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+        foreach (Renderer renderer in renderers)
+        {
+            renderer.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", color);
+            renderer.SetPropertyBlock(block);
+        }
+    }
+
+    // Matches a new detection to the closest known object using Mahalanobis distance.
+    TrackedObject FindClosestObject(TrackedObject newObject, List<TrackedObject> availableObjects)
+    {
+        double minDistance = 7.815; // Squared Mahalanobis distance threshold (95%, 3 degrees of freedom).
+        TrackedObject closestObject = null;
+
+        foreach (TrackedObject existingObject in availableObjects)
+        {
+            // Consider only rendered objects of the same class.
+            if (!(existingObject.rendered && existingObject.className == newObject.className))
+                continue;
+
+            double distance = existingObject.MahalanobisSquared(newObject.extractedPosition);
+
+            // Keep the closest candidate below the threshold.
+            if (distance < minDistance)
+            {
+                minDistance = distance;
+                closestObject = existingObject;
+            }
+        }
+
+        // Prevent the same object from being matched twice within the current frame.
+        if (closestObject != null)
+        {
+            availableObjects.Remove(closestObject);
+        }
+
+        return closestObject;
     }
 }
