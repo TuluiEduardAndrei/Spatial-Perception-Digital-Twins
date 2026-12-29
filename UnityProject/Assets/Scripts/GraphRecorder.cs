@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 
 // Records one JSON line per graph in a separate file for each simulation.
-public sealed class GraphRecorder : IDisposable
+public class GraphRecorder : IDisposable    // allows for the implementation for the Dispose() method
 {
     private StreamWriter writer;
     private bool stopped;
@@ -15,7 +15,7 @@ public sealed class GraphRecorder : IDisposable
 
         try
         {
-            if (writer == null)
+            if (writer == null) // the file is created only at the first graph received
             {
                 string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 string folder = Path.Combine(home, "Desktop", "Graphs");

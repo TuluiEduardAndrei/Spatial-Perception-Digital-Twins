@@ -33,8 +33,10 @@ public class SceneJsonSpawner : MonoBehaviour
 
     public List<GameObject> spawnedObjects = new List<GameObject>();
     public List<TrackedObject> trackedObjects = new List<TrackedObject>();
+
     private int nextObjectId = 0;   // needed to have a single global ID for the entire Unity Session, no matter what ID comes from Zed
-    public List<SemanticSceneGraph> graphHistory = new();
+
+    // public List<SemanticSceneGraph> graphHistory = new();
     private readonly GraphRecorder graphRecorder = new();
 
     public void SpawnFromJson(string json)
@@ -117,7 +119,7 @@ public class SceneJsonSpawner : MonoBehaviour
         AlignObjectsWithDesks();
 
         SemanticSceneGraph graph = SceneGraphBuilder.BuildGraph(trackedObjects, spawnedObjects);
-        graphHistory.Add(graph);
+        // graphHistory.Add(graph);
         graphRecorder.SaveGraph(graph);
     }
 
