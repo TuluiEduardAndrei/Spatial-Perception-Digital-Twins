@@ -1,6 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+/*
+ * Manages scene reconstruction in Unity from incoming JSON data.
+ * Handles prefab instantiation, persistent object tracking, position and color
+ * updates, and spatial alignment with floors, tables, and desks.
+ * Generates and stores semantic scene graph snapshots after each scene update.
+ */
 public class SceneJsonSpawner : MonoBehaviour
 {
     public GameObject floor;
@@ -27,6 +33,9 @@ public class SceneJsonSpawner : MonoBehaviour
 
     public List<GameObject> spawnedObjects = new List<GameObject>();
     public List<TrackedObject> trackedObjects = new List<TrackedObject>();
+    private int nextObjectId = 0;   // needed to have a single global ID for the entire Unity Session, no matter what ID comes from Zed
+    public List<SemanticSceneGraph> graphHistory = new();
+    private readonly GraphRecorder graphRecorder = new();
 
     public void SpawnFromJson(string json)
     {
@@ -40,8 +49,8 @@ public class SceneJsonSpawner : MonoBehaviour
 
         // ClearObjectLists(spawnedObjects, trackedObjects);
 
-    // Temporary copy of trackedObjects used to ensure one-to-one matching within each frame.
-    List<TrackedObject> availableObjects = new List<TrackedObject>(trackedObjects);
+        // Temporary copy of trackedObjects used to ensure one-to-one matching within each frame.
+        List<TrackedObject> availableObjects = new List<TrackedObject>(trackedObjects);
 
         foreach (ObjectData item in scene.objects)
         {
@@ -70,6 +79,7 @@ public class SceneJsonSpawner : MonoBehaviour
                 shouldInstantiate = false;
 
                 closestObject.UpdateStatistics(newObject.extractedPosition);
+                closestObject.UpdateColor(newObject.color);
 
                 GameObject obj = spawnedObjects.Find(candidate => candidate != null &&
                                                         candidate.name == closestObject.id);
@@ -78,11 +88,14 @@ public class SceneJsonSpawner : MonoBehaviour
                 {
                     obj.transform.position = closestObject.meanPosition;
                     closestObject.renderedPosition = obj.transform.position;
+                    ApplyColor(obj, closestObject.color);
                 }
             }
 
             if (shouldInstantiate == true)
             {
+                newObject.id = $"{newObject.className}_{nextObjectId++:D3}";    // needed to have a single global ID for the entire Unity Session, no matter what ID comes from Zed
+
                 newObject.rendered = true;
 
                 newObject.UpdateStatistics(newObject.extractedPosition);
@@ -102,6 +115,15 @@ public class SceneJsonSpawner : MonoBehaviour
         AlignObjectsWithFloor();
         AlignObjectsWithTables();
         AlignObjectsWithDesks();
+
+        SemanticSceneGraph graph = SceneGraphBuilder.BuildGraph(trackedObjects, spawnedObjects);
+        graphHistory.Add(graph);
+        graphRecorder.SaveGraph(graph);
+    }
+
+    private void OnDestroy()
+    {
+        graphRecorder.Dispose();
     }
 
     void ClearObjectLists(List<GameObject> spawnedList, List<TrackedObject> allList)
@@ -356,7 +378,8 @@ public class SceneJsonSpawner : MonoBehaviour
         }
     }
 
-    Bounds GetObjectBounds(GameObject obj)
+    // Allows the usage of this function from the class SemanticSceneGraph without needing an instance of the class SceneJsonSpawner
+    public static Bounds GetObjectBounds(GameObject obj)
     {
         Renderer[] renderers = obj.GetComponentsInChildren<Renderer>();
 

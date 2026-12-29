@@ -1,6 +1,12 @@
 using System;
 using UnityEngine;
 
+/*
+ * Defines the data structures for incoming scene data and persistent object tracking.
+ * Uses incremental averaging for position and color estimation, Welford's online
+ * algorithm for covariance estimation, and squared Mahalanobis distance for
+ * data association across successive observations.
+ */
 [Serializable]
 public class ObjectData
 {
@@ -120,5 +126,10 @@ public class TrackedObject : ObjectData
 
         // Squared Mahalanobis distance
         return (x * x + y * y + z * z) / (1.0 + 1.0 / observationCount);
+    }
+
+    public void UpdateColor(Color newColor)
+    {
+        color += (newColor - color) / observationCount;
     }
 }
